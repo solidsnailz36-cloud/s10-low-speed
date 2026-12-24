@@ -16,3 +16,15 @@
 # *.hdr filter=lfs diff=lfs merge=lfs -text
 # *.pt filter=lfs diff=lfs merge=lfs -text
 # *.jit filter=lfs diff=lfs merge=lfs -text
+
+# Keep release checksums stable across checkout platforms.
+README.md -text
+README_UPSTREAM.md -text
+/BOUNTY_SUBMISSION_FINAL_DRAFT.md -text
+/LICENSE -text
+/SDK_LICENSE -text
+/s10_low_speed/** -text
+/policy/** -text
+/media/** -text
+/eval_results/** -text
+/SHA256SUMS.txt -text

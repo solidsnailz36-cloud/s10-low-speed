@@ -1,0 +1,102 @@
+{
+  "bytes": 1067306,
+  "sha256": "3607e40df16a42b7153cb8e4872df9d035c658ef3b02ab767fd3ac5768547c8a",
+  "opset": 18,
+  "io": [
+    [
+      "obs",
+      [
+        1,
+        57
+      ],
+      "FLOAT"
+    ],
+    [
+      "actions",
+      [
+        1,
+        16
+      ],
+      "FLOAT"
+    ]
+  ],
+  "matches_sdk": true,
+  "nodes": 71,
+  "operators": {
+    "Gemm": 7,
+    "Elu": 5,
+    "Constant": 27,
+    "Slice": 2,
+    "Abs": 1,
+    "ReduceMax": 1,
+    "Sub": 8,
+    "Mul": 16,
+    "Clip": 3,
+    "Add": 1
+  },
+  "custom_ops": 0,
+  "frozen": {
+    "actor.0.weight": {
+      "count": 29184,
+      "identical": true,
+      "max_abs_diff": 0.0
+    },
+    "actor.0.bias": {
+      "count": 512,
+      "identical": true,
+      "max_abs_diff": 0.0
+    },
+    "actor.2.weight": {
+      "count": 131072,
+      "identical": true,
+      "max_abs_diff": 0.0
+    },
+    "actor.2.bias": {
+      "count": 256,
+      "identical": true,
+      "max_abs_diff": 0.0
+    },
+    "actor.4.weight": {
+      "count": 32768,
+      "identical": true,
+      "max_abs_diff": 0.0
+    },
+    "actor.4.bias": {
+      "count": 128,
+      "identical": true,
+      "max_abs_diff": 0.0
+    },
+    "actor.6.weight": {
+      "count": 2048,
+      "identical": true,
+      "max_abs_diff": 0.0
+    },
+    "actor.6.bias": {
+      "count": 16,
+      "identical": true,
+      "max_abs_diff": 0.0
+    }
+  },
+  "frozen_count": 195984,
+  "trainable": 67280,
+  "normalization": 114,
+  "seed": 6142,
+  "gate_tensor": "/Mul_13_output_0",
+  "probes": {
+    "u_le_0.005": {
+      "n": 1000,
+      "gate_max_abs": 0.0,
+      "action_max_abs": 0.0
+    },
+    "u_ge_0.58": {
+      "n": 1000,
+      "gate_max_abs": 0.0,
+      "action_max_abs": 0.0
+    },
+    "abs_vy_ge_0.40": {
+      "n": 1000,
+      "gate_max_abs": 0.0,
+      "action_max_abs": 0.0
+    }
+  }
+}

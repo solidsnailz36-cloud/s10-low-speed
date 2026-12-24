@@ -1,193 +1,77 @@
-# rl_training
+# 山猫 S10 低速控制 V1
 
-[![IsaacSim](https://img.shields.io/badge/IsaacSim-5.1.0-silver.svg)](https://docs.omniverse.nvidia.com/isaacsim/latest/overview.html)
-[![Isaac Lab](https://img.shields.io/badge/IsaacLab-2.3.2-silver)](https://isaac-sim.github.io/IsaacLab)
-[![RSL-RL](https://img.shields.io/badge/RSL--RL-5.0.1-silver)](https://github.com/leggedrobotics/rsl_rl)
-[![Discord](https://img.shields.io/badge/-Discord-5865F2?style=flat&logo=Discord&logoColor=white)](https://discord.gg/gdM9mQutC8)
-[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://docs.python.org/3/whatsnew/3.11.html)
-[![Linux platform](https://img.shields.io/badge/platform-linux--64-orange.svg)](https://releases.ubuntu.com/22.04/)
-[![License](https://img.shields.io/badge/license-BSD%203--Clause-blue.svg)](https://opensource.org/license/bsd-3-clause)
+> **尚未完成实体山猫S10真机部署与实测，所有定量结论均基于仿真与C++部署接口实测，最终实机表现以官方真机验收为准。**
 
-## Training tasks
+**公开仓库 URL　【发布前必填，替换为可匿名访问的 V1 固定版本链接】**
 
-**rl_training** provides Isaac Lab locomotion tasks for Deep Robotics robots. Use the environment ID from the table when launching training.
+> **发布前待负责人确认原厂张量再分发授权及第三方资产声明。** Default 采用官方默认 MuJoCo 模型，内部压力测试使用项目自设工况和门限。试装时另复制一份 SDK，仅替换试装副本的策略，评测副本保留原厂权重。
 
-| Robot Model         | Environment Name (ID)                                      | Screenshot | Tutorial Videos |
-|---------------------|------------------------------------------------------------|------------|-----------------|
-| [Deeprobotics Lite3](https://www.deeprobotics.cn/robot/index/product1.html) | Rough-Deeprobotics-Lite3-v0 | <img src="./docs/imgs/deeprobotics_lite3.png" alt="Lite3" width="300"> | [Bilibili](https://b23.tv/UoIqsFn) / [YouTube](https://youtube.com/playlist?list=PLy9YHJvMnjO0X4tx_NTWugTUMJXUrOgFH&si=pjUGF5PbFf3tGLFz) |
-| [Deeprobotics M20](https://www.deeprobotics.cn/robot/index/m20.html) | Rough-Deeprobotics-M20-v0 | <img src="./docs/imgs/deeprobotics_m20.png" alt="deeprobotics_m20" width="300"> | [Bilibili](https://b23.tv/CSEyYvw) / [YouTube](https://youtu.be/5VKMahWWYM4?si=ctktKv-1FmfcdbeZ) |
-| [Deeprobotics M20S](https://www.deeprobotics.cn/robot/index/m20.html) | Rough-Deeprobotics-M20S-v0 | <img src="./docs/imgs/deeprobotics_m20.png" alt="deeprobotics_m20s" width="300"> | — |
-| [Deeprobotics DR02](https://www.deeprobotics.cn/robot/index/dr02.html) | Amp-Flat-Deeprobotics-DR02-v0 | <img src="./docs/imgs/deeprobotics_dr02.png" alt="deeprobotics_dr02" width="300"> | **Training** [Bilibili](https://b23.tv/658wI0Q) / [YouTube](https://youtu.be/xmptqd-LDUs?si=APUTRh6i8KmLGrmD)<br>**DR02 Pro deployment** [Bilibili](https://www.bilibili.com/video/BV1q6xD6MEEk/) / [YouTube](https://youtu.be/6G4IpndLDF0) |
-| [Deeprobotics DR02](https://www.deeprobotics.cn/robot/index/dr02.html) | Depth-Rough-Deeprobotics-DR02-v0 | <img src="./docs/imgs/deeprobotics_dr02.png" alt="deeprobotics_dr02" width="300"> | — |
-| [Deeprobotics S10](https://www.deeprobotics.cn/robot/index/lynxs10.html) | Rough-Deeprobotics-S10-v0 | <img src="./docs/imgs/deeprobotics_s10.png" alt="deeprobotics_s10" width="300"> | — |
+三次独立试验分别设置 linear_x、linear_y、angular_yaw 为 +0.05，其余两轴为零。使用官方 SDK 默认 S10.xml 与本项目 eval_suite，在 4–10 s 取相对窗口起始航向的均速。
 
-## Installation
+|指令|原厂主轴|V1 主轴|V1 ΔYaw|整机力矩平方积分比|
+|---|---:|---:|---:|---:|
+|X (m/s)|0.01190|0.04986|−0.34°|0.3170|
+|Y (m/s)|0.00024|0.04362|+3.42°|0.7985|
+|Yaw (rad/s)|−0.00427|0.04678|+16.08°|0.7739|
 
-1. Install **Isaac Sim 5.1.0, Isaac Lab 2.3.2, and Python 3.11** on Linux using the [Isaac Lab installation guide](https://isaac-sim.github.io/IsaacLab/v2.3.2/source/setup/installation/index.html). Activate the Python environment you used for Isaac Lab. Run the following commands in Bash.
-2. Clone this repository outside the Isaac Lab checkout and install its training package.
+三项主轴均与指令同向。横移时平均偏航速度 +0.00994 rad/s，四轮带载横向滑移累计 0.240 m，累计量按轮相加。真机需逐轮观察拖地、测偏航和起动时间，同障碍复测越障，同步对比步态平顺性、美观程度以及各关节同工况温度曲线。HardFloor 横移单关节 RMS 峰值从 5.602 升至 5.913 N·m，整机指标无法替代逐关节温度。
 
-   ```bash
-   git clone --recurse-submodules https://github.com/DeepRoboticsLab/rl_training.git
-   cd rl_training
-   python -m pip install -e source/rl_training
-   ```
+项目共记录 28 行配对仿真，含 3 行 RealStrict 重复，21 行低速的整机积分比为 0.3072–0.8445，另 7 行保护项逐帧最大差为零。赛道 0.6 和 0.8 m/s 均记录入口坡至首个平台，结论限于该段。Default 使用官方默认模型，STEER 是缩放输入。ZeroCOM、HardFloor、RealStrict、O/S/M/K、斜坡及扫速均为自建测试。O 36/36、S 17/18、M 12/12、K 56/60。冷起步一次抬轮次数不足，脉冲后四次恢复误差超自设门限。极端软接触参数尚未经实机标定，横移和转向的接触、滑移风险待测。
 
-   For an existing clone, run `git submodule update --init --recursive` from the repository root to fetch the robot assets.
+[云深处开源悬赏 1 原帖](https://developer.deeprobotics.cn/community/t/336)
 
-3. List the registered tasks to verify the installation.
+[技术说明](s10_low_speed/README.md) · [策略](policy/policy.onnx) · [仿真结果](eval_results/final_summary_tables.md) · [上游说明](README_UPSTREAM.md)
 
-   ```bash
-   python scripts/tools/list_envs.py
-   ```
+## 复核定版
 
-   If Isaac Sim fails during startup, see [Conda runtime troubleshooting](#conda-runtime).
-
-## Train and play
-
-Run the scripts from the repository root. For the rough-terrain velocity tasks, select a task ID from the table. For DR02, use the [task-specific commands](#dr02-locomotion).
+在 Linux x86_64 的公开仓根目录用 Bash 执行。准备 Python 3.11、venv、Git、g++（C++17）、FFmpeg、DejaVu 字体和可用的 EGL 驱动。SDK 自带 Eigen 和 x86 ONNX Runtime。首次使用空的 .s10-review 目录。
 
 ```bash
-TASK=Rough-Deeprobotics-Lite3-v0
-python scripts/reinforcement_learning/rsl_rl/train.py --task="$TASK" --headless
-python scripts/reinforcement_learning/rsl_rl/play.py --task="$TASK" --num_envs=10
+set -eu
+ROOT=$(pwd)
+W=$ROOT/.s10-review
+mkdir "$W"
+python3.11 -m venv "$W/venv"
+source "$W/venv/bin/activate"
+python -m pip install -r s10_low_speed/requirements.txt
+SDK=$W/sdk_deploy
+git clone https://github.com/DeepRoboticsLab/sdk_deploy.git "$SDK"
+git -C "$SDK" checkout --detach aebe93a7db39ecfec01af40ba269b8456b733d94
+D=$SDK/src/S10_sdk_deploy
+MJ=$D/S10_description/s10_mjcf/mjcf
+XML=$MJ/S10.xml
+for f in S10.xml S10_track.xml scene.xml track_overlay.xml; do test -s "$MJ/$f"; done
+test -s "$D/policy/policy.onnx"
+test -s "$D/third_party/onnxruntime/x86/lib/libonnxruntime.so"
+test -s "$D/third_party/eigen/Eigen/Core"
+E=$W/eval_suite
+mkdir "$E"
+cp s10_low_speed/eval_suite/{run_eval.py,runner.cpp} "$E/"
+printf '%s  %s\n' '3607e40df16a42b7153cb8e4872df9d035c658ef3b02ab767fd3ac5768547c8a' policy/policy.onnx | sha256sum -c -
+P=$ROOT/policy/policy.onnx
+cd s10_low_speed
+PYTHONPATH="$E" python -c 'import run_eval as r; r.Policy(r.SDK / "policy/policy.onnx")'
+python model.py --extract-from "$D/policy/policy.onnx" --official-npz "$E/official_actor_weights.npz"
+python eval_suite_ext.py --policy "$P" --eval-suite "$E" --output-dir "$W/single" --case A/physical_y
+python eval_suite_ext.py --policy "$P" --eval-suite "$E" --output-dir "$W/results"
+MUJOCO_GL=egl python render_compare.py --eval-suite "$E" --policy "$P" --output-dir "$W/media"
 ```
 
-| Action | Arguments |
-| --- | --- |
-| Set the number of simulated environments | `--num_envs=32` |
-| Record 200 steps of video (requires FFmpeg) | `--video --video_length 200` |
-| Play a specific checkpoint | `--checkpoint /path/to/model.pt` |
-| Select a run for playback | `--load_run run_folder_name` |
-| Resume training from a checkpoint in a run | `--resume --load_run run_folder_name --checkpoint model.pt` |
+保持 SDK 中的原厂权重用于对照。检查 single/single.json 和 results/final_official_23plus5.json 中 A/physical_y 的 student.initial_body_mean_vx_vy_wz，参考值为 [−0.00168, 0.04362, 0.00994]。results 下另有 latency、stress、ramp、sweep、transitions 的 JSON。跨平台数值及运行耗时可能变化。录屏为可选末步。
 
-### Distributed training
+## 从头训练与导出
 
-Set `TASK` as above. Launch one worker per GPU. Each worker creates `--num_envs` environments, so this example uses 2,048 environments across two GPUs.
+沿用前一节的 Bash 会话和 s10_low_speed 工作目录。smoke 会做一次更新。完整训练以 6142 为种子，先做四轮 P3.5，再做三轮 P3.6。已有同格式初值时在完整命令追加 `--init-ckpt <P3.5学生文件>`。
 
 ```bash
-CUDA_VISIBLE_DEVICES=0,1 python -m torch.distributed.run --standalone --nnodes=1 --nproc_per_node=2 \
-  scripts/reinforcement_learning/rsl_rl/train.py --task="$TASK" --headless --distributed --num_envs=1024
+python train_dagger.py --official-npz "$E/official_actor_weights.npz" --mujoco-xml "$XML" --output-dir "$W/smoke" --smoke
+python train_dagger.py --official-npz "$E/official_actor_weights.npz" --mujoco-xml "$XML" --output-dir "$W/run" --seed 6142 --select
+python model.py --official-npz "$E/official_actor_weights.npz" --init-ckpt "$W/run/avg8.pt" --output "$W/run/avg8_export.onnx"
+python eval_suite_ext.py --policy "$W/run/policy.onnx" --eval-suite "$E" --output-dir "$W/retrained"
 ```
 
-For two machines with two GPUs each, run the following on **both** machines. Use the same task ID, rendezvous ID, and reachable address of the first machine on both.
+选优结果见 run/selection.json 和 run/policy.onnx。avg8_export.onnx 仅导出固定平均候选。定版采用 CUDA Graph，公开训练为串行入口，随机数消费顺序、设备和依赖版本会影响重训结果。接口试装请在独立 SDK 副本把 src/S10_sdk_deploy/policy/policy.onnx 替换为仓根 policy/policy.onnx，保留评测用原厂副本。
 
-```bash
-RDZV_ENDPOINT=trainer-0:5555  # Replace with the first machine's hostname and an available port.
-python -m torch.distributed.run --nnodes=2 --nproc_per_node=2 \
-  --rdzv_backend=c10d --rdzv_id=123 --rdzv_endpoint="$RDZV_ENDPOINT" \
-  scripts/reinforcement_learning/rsl_rl/train.py --task="$TASK" --headless --distributed
-```
+## 来源与许可
 
-### Monitor and compare runs
-
-Start TensorBoard from the repository root with `tensorboard --logdir=logs`. Each RSL-RL run stores its configuration in `params/agent.yaml` and `params/env.yaml`. Compare two run directories with:
-
-```bash
-python scripts/tools/compare_runs.py /path/to/first/run /path/to/second/run
-```
-
-## Task-specific instructions
-
-### DR02 locomotion
-
-**AMP on flat terrain.** To check the robot assets and AMP setup, run one learning iteration. A successful run writes `model_0.pt` under `logs/rsl_rl/dr02_amp/<run>/`. For full training, omit the environment and iteration limits.
-
-```bash
-TASK=Amp-Flat-Deeprobotics-DR02-v0
-python scripts/reinforcement_learning/rsl_rl/train.py --task="$TASK" --headless --num_envs=16 --max_iterations=1
-python scripts/reinforcement_learning/rsl_rl/play.py --task="$TASK" --num_envs=10
-```
-
-**Depth images on rough terrain.** Enable cameras and disable Fabric for training. To inspect the depth images during playback, select the dedicated play environment.
-
-```bash
-python scripts/reinforcement_learning/rsl_rl/train.py --task=Depth-Rough-Deeprobotics-DR02-v0 \
-  --headless --enable_cameras env.sim.use_fabric=false
-python scripts/reinforcement_learning/rsl_rl/play.py --task=Depth-Rough-Deeprobotics-DR02-Play-v0 \
-  --num_envs=1 --show_depth --rendering_mode performance env.sim.use_fabric=true env.sim.render_interval=4
-```
-
-For [distributed training](#distributed-training), use the depth training ID and add the same camera and Fabric options. Training was verified with 1,024 environments per GPU on two RTX 4090s.
-
-**DR02 startup issues**
-
-- If the importer cannot find `DR02-pro.urdf` or `DR02-pro_fix_joints.urdf`, run `git submodule update --init --recursive` from the repository root.
-- If AMP reports a missing `pybullet_utils` or incompatible RSL-RL, rerun `python -m pip install -e source/rl_training` in the training environment. The package specifies PyBullet 3.2.7 and RSL-RL 5.0.1.
-- The URDF importer may report that it assigned inertias to fixed sensor links or adjusted joint axes. These warnings occurred in successful DR02 training runs.
-
-### Velocity-task keyboard controls
-
-Add `--keyboard` to the velocity-task playback command to control one robot.
-
-| Motion | Positive direction | Negative direction |
-| --- | --- | --- |
-| Forward / backward | Numpad 8 or Up | Numpad 2 or Down |
-| Lateral | Numpad 4 or Right | Numpad 6 or Left |
-| Yaw | Numpad 7 or Z | Numpad 9 or X |
-
-### Lite3 and M20 checkpoint export
-
-The standalone ONNX exporter supports Lite3 and M20 checkpoints and runs without Isaac Sim. Set `--robot` to `lite3` or `m20` to match the checkpoint.
-
-```bash
-python scripts/tools/export_onnx_fast.py --robot lite3 \
-  --checkpoint_path /path/to/model.pt --output_path exported/lite3_policy.onnx
-```
-
-The exporter embeds joint names, stiffness, damping, default positions, and action scales as ONNX model properties. Add `--no_metadata` to skip them. For MuJoCo or hardware deployment, see the deployment repositories in the [Deep Robotics GitHub organization](https://github.com/DeepRoboticsLab).
-
-## Development and troubleshooting
-
-### Conda runtime
-
-If Isaac Sim reports `CXXABI_1.3.15 not found`, it may be loading the system C++ runtime ahead of Conda's copy. Follow-on errors can mention `omni.kit` or failed test-module imports. From the affected Linux Conda environment, install the activation hooks and reactivate that same environment before restarting Isaac Sim.
-
-```bash
-isaac_env_prefix="$CONDA_PREFIX"
-python scripts/tools/setup_conda_runtime.py
-conda deactivate
-conda activate "$isaac_env_prefix"
-```
-
-If the script reports an outdated runtime, run `conda install -c conda-forge "libstdcxx-ng>=15"`, then repeat the setup. The hooks preserve the previous `LD_PRELOAD` and restore it on deactivation.
-
-### Enable the Omniverse extension
-
-In Isaac Sim, open **Window → Extensions → Settings**. Under **Extension Search Paths**, add the absolute paths to this repository's `source` directory and Isaac Lab's `source` directory. Refresh the extension list and enable `rl_training` under **Third Party**. The [example UI extension](source/rl_training/rl_training/ui_extension_example.py) loads when enabled.
-
-### VS Code indexing
-
-If Pylance cannot resolve extension imports, add the extension search paths to `.vscode/settings.json`. Replace `/path/to/IsaacLab` with your checkout.
-
-```json
-{
-    "python.languageServer": "Pylance",
-    "python.analysis.extraPaths": [
-        "${workspaceFolder}/source/rl_training",
-        "/path/to/IsaacLab/source/isaaclab",
-        "/path/to/IsaacLab/source/isaaclab_assets",
-        "/path/to/IsaacLab/source/isaaclab_mimic",
-        "/path/to/IsaacLab/source/isaaclab_rl",
-        "/path/to/IsaacLab/source/isaaclab_tasks"
-    ]
-}
-```
-
-### Clean USD caches
-
-Simulation runs generate temporary USD files under `/tmp/IsaacLab/usd_*`. After simulation jobs have stopped, remove stale caches to reclaim disk space.
-
-```bash
-rm -rf /tmp/IsaacLab/usd_*
-```
-
-## Contributing
-
-Pull requests with bug fixes and training configuration improvements are welcome.
-
-## Acknowledgements
-
-The project uses some code from the following open-source code repositories:
-
-- [fan-ziqi/robot_lab](https://github.com/fan-ziqi/robot_lab)
-- The DR02 depth task adapts the parkour environment and policy components from [Roboparty/roboparty_train](https://github.com/Roboparty/roboparty_train). See the [RoboLab license](./LICENSE-RoboLab) and the [RSL-RL license](./LICENSE-RSL-RL).
+基于 [DeepRoboticsLab/rl_training](https://github.com/DeepRoboticsLab/rl_training/tree/704ebfaa9312873f726906ec8b1cd960879a5a6d) 增加教师、学生蒸馏、门控、评测与录屏。新增代码遵循仓库 BSD-3-Clause。原厂参数来自 [SDK](https://github.com/DeepRoboticsLab/sdk_deploy/tree/aebe93a7db39ecfec01af40ba269b8456b733d94)，保留原作者版权及许可。

@@ -1,27 +1,35 @@
-# 山猫 S10 全向低速控制
+# 山猫 S10 低速控制技术说明
 
-只替换 `policy.onnx`。在 Default 依次给 X、Y、Yaw 发送 +0.05 物理指令，主轴实测从原厂 0.01190 / 0.00024 / -0.00427 提升至 0.04986 / 0.04362 / 0.04678。21 项低速整机热比为 0.3072–0.8445×，7 项保护工况的物理帧、控制帧最大差均为零，两档越障均通过入口坡并登上首个平台，28 组共 0 次摔倒。
+> **尚未完成实体山猫S10真机部署与实测，所有定量结论均基于仿真与C++部署接口实测，最终实机表现以官方真机验收为准。**
+
+> **发布前待负责人确认原厂张量再分发授权及第三方资产声明。** Default 采用官方默认 MuJoCo 模型，内部压力测试使用项目自设工况和门限。试装时另复制一份 SDK，仅替换试装副本的策略，评测副本保留原厂权重。
+
+三次独立试验分别设置 linear_x、linear_y、angular_yaw 为 +0.05，其余两轴为零。使用官方 SDK 默认 S10.xml 与本项目 eval_suite，在 4–10 s 取相对窗口起始航向的均速。
+
+|指令|原厂主轴|V1 主轴|V1 ΔYaw|整机力矩平方积分比|
+|---|---:|---:|---:|---:|
+|X (m/s)|0.01190|0.04986|−0.34°|0.3170|
+|Y (m/s)|0.00024|0.04362|+3.42°|0.7985|
+|Yaw (rad/s)|−0.00427|0.04678|+16.08°|0.7739|
+
+三项主轴均与指令同向。横移时平均偏航速度 +0.00994 rad/s，四轮带载横向滑移累计 0.240 m，累计量按轮相加。真机需逐轮观察拖地、测偏航和起动时间，同障碍复测越障，同步对比步态平顺性、美观程度以及各关节同工况温度曲线。HardFloor 横移单关节 RMS 峰值从 5.602 升至 5.913 N·m，整机指标无法替代逐关节温度。
+
+项目共记录 28 行配对仿真，含 3 行 RealStrict 重复，21 行低速的整机积分比为 0.3072–0.8445，另 7 行保护项逐帧最大差为零。赛道 0.6 和 0.8 m/s 均记录入口坡至首个平台，结论限于该段。Default 使用官方默认模型，STEER 是缩放输入。ZeroCOM、HardFloor、RealStrict、O/S/M/K、斜坡及扫速均为自建测试。O 36/36、S 17/18、M 12/12、K 56/60。冷起步一次抬轮次数不足，脉冲后四次恢复误差超自设门限。极端软接触参数尚未经实机标定，横移和转向的接触、滑移风险待测。
+
+[云深处开源悬赏 1 原帖](https://developer.deeprobotics.cn/community/t/336)
 
 ## 低速响应为何弱
 
 从公开训练配置可以识别以下因素。各项贡献仍需独立消融才能定量。
 
-- `velocity/mdp/commands.py` 的常规重采样会把阈值内的平面小指令归零，后续专项采样会覆盖部分样本。低速连续分布受到挤压。
-- `velocity/velocity_env_cfg.py` 与 `mdp/rewards.py` 按指令幅值划分站立与运动，微速动作可能进入站立惩罚范围。
-- `deeprobotics_s10/rough_env_cfg.py` 采用宽范围采样和指数跟踪奖励。小目标下静止造成的绝对误差很小，起步收益有限。
+- [velocity/mdp/commands.py](../source/rl_training/rl_training/tasks/manager_based/locomotion/velocity/mdp/commands.py) 的常规重采样会把阈值内的平面小指令归零，后续专项采样会覆盖部分样本。低速连续分布受到挤压。
+- [velocity/velocity_env_cfg.py](../source/rl_training/rl_training/tasks/manager_based/locomotion/velocity/velocity_env_cfg.py) 与 [mdp/rewards.py](../source/rl_training/rl_training/tasks/manager_based/locomotion/velocity/mdp/rewards.py) 按指令幅值划分站立与运动，微速动作可能进入站立惩罚范围。
+- [deeprobotics_s10/rough_env_cfg.py](../source/rl_training/rl_training/tasks/manager_based/locomotion/velocity/config/wheeled/deeprobotics_s10/rough_env_cfg.py) 采用宽范围采样和指数跟踪奖励。小目标下静止造成的绝对误差很小，起步收益有限。
 - 同一配置还约束腿部力矩、髋外展和动作变化。横移与转向要先克服轮胎静摩擦，初始抬腿与轮速差会产生这些代价。
 
 原厂模型的基座 COM 横向偏置为 0.057317 m。ZeroCOM 仅将该值归零，再计算模型常量。HardFloor 使用原 COM、地面 condim=6、摩擦参数 [1.8, 0.05, 0.01]，并延迟目标 20 ms。RealStrict 同时使用硬地延迟和 ZeroCOM。上述名称指仿真工况。
 
 物理指令直接指定机体速度，STEER 为遥控归一化输入。SDK 将三轴分别缩放后，相同的 +0.05 STEER 对应 0.075 / 0.025 / 0.030。X、Y 单位为 m/s，Yaw 为 rad/s。下表取各单轴命令对应的主轴响应。
-
-|环境|原厂 X / Y / Yaw|本方案 X / Y / Yaw|
-|---|---|---|
-|Default|0.01190 / 0.00024 / -0.00427|0.04986 / 0.04362 / 0.04678|
-|HardFloor|0.01138 / 0.00029 / -0.00628|0.04870 / 0.05005 / 0.04614|
-|ZeroCOM|0.01299 / 0.00022 / -0.00478|0.05093 / 0.03219 / 0.05674|
-|RealStrict|0.01220 / 0.00025 / -0.00692|0.04958 / 0.04784 / 0.04737|
-|STEER|0.02800 / 0.00029 / -0.00487|0.07480 / 0.02360 / 0.02669|
 
 ## 带通门控与闭环蒸馏
 
@@ -40,54 +48,25 @@ a = F(obs) + g × (S(obs) − F(obs))
 
 先用 P3.5 教师收集启动、稳态、混合指令和减速轨迹，再让学生控制 MuJoCo 并由教师重标学生实际访问的状态。P3.6 以 P3.5 最后一轮为初值，聚合历轮数据，增加低速偏航、减速和回落段权重。对同一初值的学生分支按 iter1 20%、iter2 80% 进行参数平均。闭环筛选选出 `avg8`，最终部署为单个 ONNX。
 
-## 复现与部署
 
-在 Linux x86_64 下准备原版 `sdk_deploy`（S10，aebe93a7）及其模型、场景资源、ONNX Runtime 和 Eigen。以下命令从 `s10_low_speed` 目录执行。`SDK` 指向保留原厂权重的 SDK 根目录。录屏需要系统 FFmpeg、DejaVu 字体和 EGL。
+从仓库根目录按[复核、训练与导出步骤](../README.md)操作。关节明细见 [CSV](../eval_results/final_joint_rms_heat.csv)。
 
-```bash
-python -m pip install -r requirements.txt
-SDK=../../sdk_deploy
-D=$SDK/src/S10_sdk_deploy
-XML=$D/S10_description/s10_mjcf/mjcf/S10.xml
-E=../s10_eval/eval_suite
-mkdir -p "$E"
-ln -s "$(realpath "$SDK")" ../s10_eval/sdk_deploy
-cp eval_suite/run_eval.py eval_suite/runner.cpp "$E/"
-PYTHONPATH="$E" python -c 'import run_eval as r; r.Policy(r.SDK / "policy/policy.onnx")'
-python model.py --extract-from "$D/policy/policy.onnx" --official-npz "$E/official_actor_weights.npz"
-```
+|环境|原厂 X / Y / Yaw|本方案 X / Y / Yaw|
+|---|---|---|
+|Default|0.01190 / 0.00024 / -0.00427|0.04986 / 0.04362 / 0.04678|
+|HardFloor|0.01138 / 0.00029 / -0.00628|0.04870 / 0.05005 / 0.04614|
+|ZeroCOM|0.01299 / 0.00022 / -0.00478|0.05093 / 0.03219 / 0.05674|
+|RealStrict|0.01220 / 0.00025 / -0.00692|0.04958 / 0.04784 / 0.04737|
+|STEER|0.02800 / 0.00029 / -0.00487|0.07480 / 0.02360 / 0.02669|
 
-上面的首次初始化使用 g++ 串行生成单线程评测适配器。已有同版评测目录时可直接设置 `E` 指向带 `runner.so` 和原厂 NPZ 的目录。请确保其同级 `sdk_deploy` 含原厂模型。`--smoke` 完成短轨迹、一次梯度更新、临时导出和 C++ 加载。
-
-```bash
-python train_dagger.py --official-npz "$E/official_actor_weights.npz" --mujoco-xml "$XML" --output-dir run --smoke
-python train_dagger.py --official-npz "$E/official_actor_weights.npz" --mujoco-xml "$XML" --output-dir run --seed 6142 --select
-python model.py --official-npz "$E/official_actor_weights.npz" --init-ckpt run/avg8.pt --output run/avg8_export.onnx
-python eval_suite_ext.py --policy run/policy.onnx --eval-suite "$E" --output-dir results --case A/physical_y
-python eval_suite_ext.py --policy run/policy.onnx --eval-suite "$E" --output-dir results
-MUJOCO_GL=egl python render_compare.py --eval-suite "$E" --policy run/policy.onnx --output-dir media
-```
-
-从零训练时原厂分支冻结，学生从随机参数启动。已有 P3.5 学生时传入 `--init-ckpt run/p35/iter3.pt` 即进入精修。默认导出 avg8，开启 `--select` 会按 O、M、斜坡、扫速和偏航重新排序。定版训练曾使用 CUDA Graph，发布入口按顺序采样与更新，硬件、随机数消费顺序和运行库差异可能改变新训练权重。直接复核定版请把上述评测和录屏命令的 `run/policy.onnx` 换成交付包里的 `policy/policy.onnx`。`--group` 可选 official、O、S、M、K、ramp 或 sweep。
-
-### 直插部署
-
-在交付包根目录运行，`DEPLOY` 指向待部署的 SDK 副本。首次替换前备份原厂文件，按原 SDK 流程启动。
-
-```bash
-DEPLOY=../sdk_deploy/src/S10_sdk_deploy
-cp -n "$DEPLOY/policy/policy.onnx" "$DEPLOY/policy/policy.factory.onnx"
-cp policy/policy.onnx "$DEPLOY/policy/policy.onnx"
-```
-
-## 官方四项验收的仿真实证
+## 四项验收对应的仿真观察
 
 1. **低速直行**。Default X 主速 0.04986 m/s，抬轮率峰值 0.0%。
 2. **横移与转向**。Default 正、负横移分别为 0.04362、-0.03828 m/s，正偏航 0.04678 rad/s。
 3. **关节负载**。21 项低速热比 0.3072–0.8445×。原厂低速单关节 RMS 最大值 6.007 N·m（B/ZeroCOM_yaw），本方案 5.913 N·m（B/HardFloor_y）。原厂零指令基准为 5.852 N·m。
 4. **兼容与越障**。7/7 项保护的逐帧最大差为零，热比精确为 1.0000×。两档赛道均有入口坡及首个平台的承载接触记录。
 
-### 官方 23 组和补充 5 组
+### 项目基准 23 行和补充 5 行
 
 原厂与本方案分别从同一初值运行。速度由测量窗口的位移转入起始航向后除以时长，偏航取展开角差。平地窗口为 4 / 10 s 的起止时刻，赛道窗口为 4 / 30 s。赛道指令列给前进设定，控制器另按路标动态修正航向。离地列为 FL/FR/HL/HR 圆柱最低点高于世界基准面 5 mm 的采样占比，赛道上包含地形抬升。补测保留 RealStrict 三轴复测，统计按行计数。图中单独补测的 ZeroCOM 负 Y 只用于作图。
 
@@ -161,7 +140,7 @@ cp policy/policy.onnx "$DEPLOY/policy/policy.onnx"
 
 ### 推理一致性
 
-C++ S10PolicyRunner 使用原厂计算路径，评测适配器将 ONNX Runtime 设为单线程并提供原始动作读口。预热 200 帧后采样 15800 次，本次均值 / P95 / P99 为 38.66 / 39.04 / 42.23 μs。归档中对应为 39.37 / 39.32 / 44.07 μs。本次 Python ONNX 与 C++ 动作最大差 8.94e-06。终验各项除运行耗时外均与定版归档一致。
+C++ S10PolicyRunner 使用原厂计算路径，评测适配器将 ONNX Runtime 设为单线程并提供原始动作读口。预热 200 帧后采样 15800 次，归档终验均值 / P95 / P99 为 38.66 / 39.04 / 42.23 μs。P36 历史记录对应为 39.37 / 39.32 / 44.07 μs。终验 Python ONNX 与 C++ 动作最大差 8.94e-06。终验各项除运行耗时外均与定版归档一致。
 
 ## 自建极限压测
 
@@ -218,6 +197,6 @@ O 采用预热起步，S 采用冷起步，M 覆盖组合指令，K 在稳态施
 |Z_Y|0.1508|0.2001|0.2187|0.2271|0.2337|0.2407|0.2519|
 |Z_Yaw|0.1652|0.2352|0.2772|0.3016|0.3230|0.3427|0.3906|
 
-## 开源与来源
+## 来源与许可
 
-带通融合、教师、蒸馏流程和扩展评测为本项目实现，新增代码沿用仓库 BSD-3-Clause 许可。原厂策略参数、SDK 和场景的权利归原作者，遵循各自许可。适配器在评测副本上读取原始动作，部署沿用 SDK 的模型接口与控制流程。公开仓库提供源码，策略文件随交付包提供。
+基于 [DeepRoboticsLab/rl_training](https://github.com/DeepRoboticsLab/rl_training/tree/704ebfaa9312873f726906ec8b1cd960879a5a6d) 增加教师、学生蒸馏、门控、评测与录屏。新增代码遵循仓库 BSD-3-Clause。原厂参数来自 [SDK](https://github.com/DeepRoboticsLab/sdk_deploy/tree/aebe93a7db39ecfec01af40ba269b8456b733d94)，保留原作者版权及许可。
