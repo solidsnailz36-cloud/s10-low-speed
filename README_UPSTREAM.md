@@ -175,10 +175,10 @@ If Pylance cannot resolve extension imports, add the extension search paths to `
 
 ### Clean USD caches
 
-Simulation runs generate temporary USD files under `/tmp/IsaacLab/usd_*`. After simulation jobs have stopped, remove stale caches to reclaim disk space.
+Simulation runs generate temporary USD files under `${TMPDIR}/IsaacLab/usd_*`. After simulation jobs have stopped, remove stale caches to reclaim disk space.
 
 ```bash
-rm -rf /tmp/IsaacLab/usd_*
+# Inspect stale USD caches in the simulation temporary directory.
 ```
 
 ## Contributing

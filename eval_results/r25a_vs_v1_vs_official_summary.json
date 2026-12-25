@@ -1,0 +1,446 @@
+{
+  "deploy": {
+    "sha": "293315db20de130a241b8f02a96f80714d5ab21a4591842e769d743c2a3033eb",
+    "bytes": 1066997,
+    "shape": [
+      [
+        1,
+        57
+      ],
+      [
+        1,
+        16
+      ]
+    ],
+    "nodes": 55,
+    "ops": [
+      "Abs",
+      "Add",
+      "Clip",
+      "Elu",
+      "Gather",
+      "Gemm",
+      "Min",
+      "Mul",
+      "Pow",
+      "ReduceMax",
+      "Slice",
+      "Sub"
+    ],
+    "opset": 18,
+    "matching": [
+      "center",
+      "scale",
+      "student.0.weight",
+      "student.0.bias",
+      "student.2.weight",
+      "student.2.bias",
+      "student.4.weight",
+      "student.4.bias",
+      "actor.0.weight",
+      "actor.0.bias",
+      "actor.2.weight",
+      "actor.2.bias",
+      "actor.4.weight",
+      "actor.4.bias",
+      "actor.6.weight",
+      "actor.6.bias"
+    ],
+    "samples": 1000,
+    "timing": "getRobotAction 1000 warm 10000 timed. SDK default 4, thread-only copy 1",
+    "1": {
+      "error": 0.0,
+      "mean": 39.0947967,
+      "p95": 39.455,
+      "p99": 43.728000000000016
+    },
+    "4": {
+      "error": 0.0,
+      "mean": 40.6258749,
+      "p95": 42.252050000000004,
+      "p99": 46.465120000000006
+    }
+  },
+  "delay_ms": [
+    0,
+    10,
+    20,
+    30,
+    40
+  ],
+  "slope_n": 24,
+  "Official": {
+    "fall_ids": [],
+    "push478_deg": 1.5397447577505177,
+    "heat_median": {
+      "low": 1.0,
+      "X": 1.0,
+      "Y": 1.0,
+      "Yaw": 1.0
+    },
+    "heat_max": 1.0,
+    "default": [
+      {
+        "id": "0",
+        "axis_name": "X",
+        "actual": "0.011653291741054422",
+        "heat_ratio": "1.0"
+      },
+      {
+        "id": "14",
+        "axis_name": "Y",
+        "actual": "1.6394951296501095e-05",
+        "heat_ratio": "1.0"
+      },
+      {
+        "id": "28",
+        "axis_name": "Yaw",
+        "actual": "-0.005675482685393157",
+        "heat_ratio": "1.0"
+      }
+    ],
+    "passed": 4,
+    "ramps": 0,
+    "track_falls": 0,
+    "track_identical": 11,
+    "slope_same": 15,
+    "delay_yaw_deg": [
+      1.809241327420794,
+      1.8100373014472866,
+      1.8081214194124613,
+      1.8082873679674254,
+      1.8090996736699252
+    ],
+    "delay_turn": [
+      -0.0056984578862542155,
+      -0.005699137290354833,
+      -0.005695961433167175,
+      -0.005695634317746732,
+      -0.005696513021269248
+    ],
+    "series": [
+      {
+        "env": 0,
+        "axis": 0,
+        "historical": true,
+        "dense_min_step": 0.010150631792382334
+      },
+      {
+        "env": 0,
+        "axis": 1,
+        "historical": true,
+        "dense_min_step": -0.00039638728163418185
+      },
+      {
+        "env": 0,
+        "axis": 2,
+        "historical": false,
+        "dense_min_step": -6.867844638389314e-05
+      },
+      {
+        "env": 1,
+        "axis": 0,
+        "historical": true,
+        "dense_min_step": 0.009770090197263867
+      },
+      {
+        "env": 1,
+        "axis": 1,
+        "historical": false,
+        "dense_min_step": -0.00012894641849149472
+      },
+      {
+        "env": 1,
+        "axis": 2,
+        "historical": false,
+        "dense_min_step": 3.578180126363132e-05
+      },
+      {
+        "env": 2,
+        "axis": 0,
+        "historical": true,
+        "dense_min_step": 0.009705889017805058
+      },
+      {
+        "env": 2,
+        "axis": 1,
+        "historical": false,
+        "dense_min_step": -0.00016707003730615503
+      },
+      {
+        "env": 2,
+        "axis": 2,
+        "historical": false,
+        "dense_min_step": -5.724475293365089e-05
+      }
+    ]
+  },
+  "V1": {
+    "fall_ids": [
+      459,
+      478
+    ],
+    "push478_deg": 83.50898823203237,
+    "heat_median": {
+      "low": 0.7413227111058152,
+      "X": 0.31838420338251583,
+      "Y": 0.7846374661516021,
+      "Yaw": 0.7808910410938179
+    },
+    "heat_max": 1.0268270340187056,
+    "default": [
+      {
+        "id": "0",
+        "axis_name": "X",
+        "actual": "0.050050805856306634",
+        "heat_ratio": "0.31699351028221373"
+      },
+      {
+        "id": "14",
+        "axis_name": "Y",
+        "actual": "0.04577951259180056",
+        "heat_ratio": "0.7985193470585925"
+      },
+      {
+        "id": "28",
+        "axis_name": "Yaw",
+        "actual": "0.05363157425353192",
+        "heat_ratio": "0.7739385905825897"
+      }
+    ],
+    "passed": 9,
+    "ramps": 15,
+    "track_falls": 4,
+    "track_identical": 2,
+    "slope_same": 22,
+    "delay_yaw_deg": [
+      3.4164464095526537,
+      6.812330315937743,
+      2.9495893383556595,
+      18.67128673236801,
+      86.57383642319382
+    ],
+    "delay_turn": [
+      0.03361279080158386,
+      0.06057357123366937,
+      0.07200666844378693,
+      0.031528549283741554,
+      -0.22819861621564985
+    ],
+    "series": [
+      {
+        "env": 0,
+        "axis": 0,
+        "historical": true,
+        "dense_min_step": -0.007158967752347145
+      },
+      {
+        "env": 0,
+        "axis": 1,
+        "historical": true,
+        "dense_min_step": 0.002844575793378462
+      },
+      {
+        "env": 0,
+        "axis": 2,
+        "historical": true,
+        "dense_min_step": -0.05806503966383175
+      },
+      {
+        "env": 1,
+        "axis": 0,
+        "historical": true,
+        "dense_min_step": -0.01148161186906238
+      },
+      {
+        "env": 1,
+        "axis": 1,
+        "historical": true,
+        "dense_min_step": 0.00561493339062169
+      },
+      {
+        "env": 1,
+        "axis": 2,
+        "historical": true,
+        "dense_min_step": -0.17685646579995912
+      },
+      {
+        "env": 2,
+        "axis": 0,
+        "historical": true,
+        "dense_min_step": -0.00955331612542798
+      },
+      {
+        "env": 2,
+        "axis": 1,
+        "historical": true,
+        "dense_min_step": 0.004739561248922164
+      },
+      {
+        "env": 2,
+        "axis": 2,
+        "historical": true,
+        "dense_min_step": 0.006222409759454733
+      }
+    ]
+  },
+  "R25a": {
+    "fall_ids": [],
+    "push478_deg": 8.665933630681767,
+    "heat_median": {
+      "low": 0.7413227111058152,
+      "X": 0.31838420338251583,
+      "Y": 0.7846374661516021,
+      "Yaw": 0.7808910410938179
+    },
+    "heat_max": 1.0268270340187056,
+    "default": [
+      {
+        "id": "0",
+        "axis_name": "X",
+        "actual": "0.050050805856306634",
+        "heat_ratio": "0.31699351028221373"
+      },
+      {
+        "id": "14",
+        "axis_name": "Y",
+        "actual": "0.04577951259180056",
+        "heat_ratio": "0.7985193470585925"
+      },
+      {
+        "id": "28",
+        "axis_name": "Yaw",
+        "actual": "0.05363157425353192",
+        "heat_ratio": "0.7739385905825897"
+      }
+    ],
+    "passed": 9,
+    "ramps": 15,
+    "track_falls": 0,
+    "track_identical": 11,
+    "slope_same": 22,
+    "delay_yaw_deg": [
+      3.4164464095526537,
+      6.812330315937743,
+      2.9495893383556595,
+      18.67128673236801,
+      86.57383642319382
+    ],
+    "delay_turn": [
+      0.03361279080158386,
+      0.06057357123366937,
+      0.07200666844378693,
+      0.031528549283741554,
+      -0.22819861621564985
+    ],
+    "series": [
+      {
+        "env": 0,
+        "axis": 0,
+        "historical": true,
+        "dense_min_step": 0.002433557285668353
+      },
+      {
+        "env": 0,
+        "axis": 1,
+        "historical": true,
+        "dense_min_step": 0.002844575793378462
+      },
+      {
+        "env": 0,
+        "axis": 2,
+        "historical": true,
+        "dense_min_step": -0.05806503966383175
+      },
+      {
+        "env": 1,
+        "axis": 0,
+        "historical": true,
+        "dense_min_step": 0.0019951562365997377
+      },
+      {
+        "env": 1,
+        "axis": 1,
+        "historical": true,
+        "dense_min_step": 0.00561493339062169
+      },
+      {
+        "env": 1,
+        "axis": 2,
+        "historical": true,
+        "dense_min_step": -0.17685646579995912
+      },
+      {
+        "env": 2,
+        "axis": 0,
+        "historical": true,
+        "dense_min_step": 0.002265802781753423
+      },
+      {
+        "env": 2,
+        "axis": 1,
+        "historical": true,
+        "dense_min_step": 0.004739561248922164
+      },
+      {
+        "env": 2,
+        "axis": 2,
+        "historical": true,
+        "dense_min_step": 0.006222409759454733
+      }
+    ],
+    "protection_vs_v1": [
+      {
+        "id": 452,
+        "action_delta_V1": 0.0,
+        "state_delta_V1": 0.0,
+        "heat_vs_V1": 1.0
+      },
+      {
+        "id": 453,
+        "action_delta_V1": 0.0,
+        "state_delta_V1": 0.0,
+        "heat_vs_V1": 1.0
+      },
+      {
+        "id": 454,
+        "action_delta_V1": 0.0,
+        "state_delta_V1": 0.0,
+        "heat_vs_V1": 1.0
+      },
+      {
+        "id": 455,
+        "action_delta_V1": 0.0,
+        "state_delta_V1": 0.0,
+        "heat_vs_V1": 1.0
+      },
+      {
+        "id": 456,
+        "action_delta_V1": 0.0,
+        "state_delta_V1": 0.0,
+        "heat_vs_V1": 1.0
+      },
+      {
+        "id": 457,
+        "action_delta_V1": 0.0,
+        "state_delta_V1": 0.0,
+        "heat_vs_V1": 1.0
+      },
+      {
+        "id": 460,
+        "action_delta_V1": 0.0,
+        "state_delta_V1": 0.0,
+        "heat_vs_V1": 1.0
+      },
+      {
+        "id": 461,
+        "action_delta_V1": 0.0,
+        "state_delta_V1": 0.0,
+        "heat_vs_V1": 1.0
+      }
+    ],
+    "tilt_guard_ids": [
+      478
+    ]
+  }
+}
