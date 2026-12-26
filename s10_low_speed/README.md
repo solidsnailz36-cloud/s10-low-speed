@@ -1,4 +1,4 @@
-> V1 历史说明。当前版本见 [R25a](../code/s10_low_speed/README.md)。
+> V1 历史说明。当前版本见 [V6.0c](../README.md)。
 
 # 山猫 S10 低速控制技术说明
 

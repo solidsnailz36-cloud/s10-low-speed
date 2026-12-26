@@ -1,104 +1,317 @@
 .
+├── .gitattributes
+├── .gitignore
+├── .gitmodules
+├── .vscode
+│   ├── .gitignore
+│   └── tools
+│       └── setup_vscode.py
+├── BOUNTY_SUBMISSION_FINAL_DRAFT.md
+├── CHANGELOG.md
+├── CONTRIBUTORS.md
+├── LICENSE
+├── LICENSE-RSL-RL
+├── LICENSE-RoboLab
+├── LICENSE-robot_lab
 ├── README.md
+├── README_UPSTREAM.md
+├── SDK_LICENSE
+├── SHA256SUMS.txt
+├── VERSION
+├── code
+│   └── s10_low_speed
+│       ├── README.md
+│       └── export.py
+├── deep_robotics_model
+├── docs
+│   └── imgs
+│       ├── deeprobotics_dr02.png
+│       ├── deeprobotics_lite3.png
+│       ├── deeprobotics_m20.png
+│       └── deeprobotics_s10.png
+├── eval_results
+│   ├── figure_check.json
+│   ├── final_joint_rms_heat.csv
+│   ├── final_official_23plus5.json
+│   ├── final_summary_tables.md
+│   ├── gate_curve.json
+│   ├── latency.json
+│   ├── onnx_audit.json
+│   ├── p36_full_report.json
+│   ├── r25a_track.csv
+│   ├── r25a_vs_v1_vs_official_summary.json
+│   ├── r25a_vs_v1_vs_official_summary.md
+│   ├── ramp_traces.json
+│   ├── v60c.md
+│   ├── video_check.json
+│   └── zerocom_neg_y.json
+├── media
+│   ├── demo1_lowspeed_x_0.05.mp4
+│   ├── demo2_lowspeed_y_0.05.mp4
+│   ├── demo3_lowspeed_yaw_0.05.mp4
+│   ├── demo4_realstrict_y_yaw.mp4
+│   ├── demo5_track_obstacle_0.8.mp4
+│   ├── fig1_official_lowspeed_response.png
+│   ├── fig2_joint_heat_rms.png
+│   ├── fig3_sweep_and_ramp.png
+│   ├── fig4_architecture_gate.png
+│   ├── fig_r25_dense_and_latency.png
+│   ├── fig_r25_scorecard_and_top5.png
+│   ├── fig_v60c_full_unfreeze.png
+│   ├── fig_v60c_holdout.png
+│   ├── r25_push_and_gait.mp4
+│   ├── r25_slope_and_delay.mp4
+│   ├── r25_track_and_transition.mp4
+│   ├── v60c_compare_normal.mp4
+│   ├── v60c_compare_slowmo.mp4
+│   ├── v60c_holdout_normal.mp4
+│   └── v60c_holdout_slowmo.mp4
+├── policy
+│   └── policy.onnx
+├── pyproject.toml
+├── s10_low_speed
+│   ├── README.md
+│   ├── eval_suite
+│   │   ├── run_eval.py
+│   │   └── runner.cpp
+│   ├── eval_suite_ext.py
+│   ├── model.py
+│   ├── render_compare.py
+│   ├── requirements.txt
+│   ├── teacher.py
+│   └── train_dagger.py
 ├── scripts
-│   ├── reinforcement_learning
-│   │   ├── rl_utils.py
-│   │   └── rsl_rl
-│   │       ├── cli_args.py
-│   │       ├── play.py
-│   │       └── train.py
-│   └── tools
-│       ├── check_robot.py
-│       ├── clean_trash.py
-│       ├── convert_mjcf.py
-│       ├── convert_urdf.py
-│       └── list_envs.py
+│   ├── reinforcement_learning
+│   │   ├── rl_utils.py
+│   │   └── rsl_rl
+│   │       ├── cli_args.py
+│   │       ├── play.py
+│   │       └── train.py
+│   └── tools
+│       ├── compare_runs.py
+│       ├── export_onnx_fast.py
+│       ├── list_envs.py
+│       └── setup_conda_runtime.py
 ├── source
-│   └── rl_training
-│       ├── data
-│       │   └── Robots
-│       │       └── deeprobotics
-│       │           ├── lite3_description
-│       │           │   ├── meshes
-│       │           │   │   ├── fl_hip.STL
-│       │           │   │   ├── fl_shank_collision.STL
-│       │           │   │   ├── fl_shank.STL
-│       │           │   │   ├── fl_thigh.STL
-│       │           │   │   ├── fr_hip.STL
-│       │           │   │   ├── fr_shank_collision.STL
-│       │           │   │   ├── fr_shank.STL
-│       │           │   │   ├── fr_thigh.STL
-│       │           │   │   ├── hl_hip.STL
-│       │           │   │   ├── hl_shank_collision.STL
-│       │           │   │   ├── hl_shank.STL
-│       │           │   │   ├── hl_thigh.STL
-│       │           │   │   ├── hr_hip.STL
-│       │           │   │   ├── hr_shank_collision.STL
-│       │           │   │   ├── hr_shank.STLS
-│       │           │   │   ├── hr_thigh.STL
-│       │           │   │   └── torso.STL
-│       │           │   └── urdf
-│       │           │       └── lite3.urdf
-│       │           └── m20_description
-│       │               ├── meshes
-│       │               │   ├── base_link.STL
-│       │               │   ├── fl_hipx.STL
-│       │               │   ├── fl_hipy.STL
-│       │               │   ├── fl_knee.STL
-│       │               │   ├── fl_wheel.STL
-│       │               │   ├── fr_hipx.STL
-│       │               │   ├── fr_hipy.STL
-│       │               │   ├── fr_knee.STL
-│       │               │   ├── fr_wheel.STL
-│       │               │   ├── hl_hipx.STL
-│       │               │   ├── hl_hipy.STL
-│       │               │   ├── hl_knee.STL
-│       │               │   ├── hl_wheel.STL
-│       │               │   ├── hr_hipx.STL
-│       │               │   ├── hr_hipy.STL
-│       │               │   ├── hr_knee.STL
-│       │               │   └── hr_wheel.STL
-│       │               └── urdf
-│       │                   └── m20.urdf
-│       ├── rl_training
-│       │   ├── assets
-│       │   │   ├── deeprobotics.py
-│       │   │   └── utils
-│       │   │       └── usd_converter.py
-│       │   ├── __init__.py
-│       │   ├── tasks
-│       │   │   ├── __init__.py
-│       │   │   ├── manager_based
-│       │   │   │   ├── __init__.py
-│       │   │   │   ├── locomotion
-│       │   │   │   │   └── velocity
-│       │   │   │   │       ├── config
-│       │   │   │   │       │   ├── quadruped
-│       │   │   │   │       │   │   ├── deeprobotics_lite3
-│       │   │   │   │       │   │   │   ├── agents
-│       │   │   │   │       │   │   │   │   ├── __init__.py
-│       │   │   │   │       │   │   │   │   └── rsl_rl_ppo_cfg.py
-│       │   │   │   │       │   │   │   ├── flat_env_cfg.py
-│       │   │   │   │       │   │   │   ├── __init__.py
-│       │   │   │   │       │   │   │   └── rough_env_cfg.py
-│       │   │   │   │       │   │   ├── __init__.py
-│       │   │   │   │       │   └── wheeled
-│       │   │   │   │       │       ├── deeprobotics_m20
-│       │   │   │   │       │       │   ├── agents
-│       │   │   │   │       │       │   │   ├── __init__.py
-│       │   │   │   │       │       │   │   └── rsl_rl_ppo_cfg.py
-│       │   │   │   │       │       │   ├── flat_env_cfg.py
-│       │   │   │   │       │       │   ├── __init__.py
-│       │   │   │   │       │       │   └── rough_env_cfg.py
-│       │   │   │   │       │       ├── __init__.py
-│       │   │   │   │       ├── __init__.py
-│       │   │   │   │       ├── mdp
-│       │   │   │   │       │   ├── commands.py
-│       │   │   │   │       │   ├── curriculums.py
-│       │   │   │   │       │   ├── events.py
-│       │   │   │   │       │   ├── __init__.py
-│       │   │   │   │       │   ├── observations.py
-│       │   │   │   │       │   └── rewards.py
-│       │   │   │   │       └── velocity_env_cfg.py
-│       │   └── ui_extension_example.py
-│       └── setup.py
+│   └── rl_training
+│       ├── LICENSE-RSL-RL
+│       ├── LICENSE-RoboLab
+│       ├── config
+│       │   └── extension.toml
+│       ├── pyproject.toml
+│       ├── rl_training
+│       │   ├── __init__.py
+│       │   ├── actuator
+│       │   │   ├── PDActuator.py
+│       │   │   └── __init__.py
+│       │   ├── assets
+│       │   │   ├── __init__.py
+│       │   │   └── deeprobotics.py
+│       │   ├── rsl_rl
+│       │   │   ├── __init__.py
+│       │   │   ├── algorithms
+│       │   │   │   ├── __init__.py
+│       │   │   │   └── ppo_amp.py
+│       │   │   ├── datasets
+│       │   │   │   ├── __init__.py
+│       │   │   │   ├── motion_loader.py
+│       │   │   │   ├── motion_util.py
+│       │   │   │   └── pose3d.py
+│       │   │   ├── models
+│       │   │   │   ├── __init__.py
+│       │   │   │   └── encoder_model.py
+│       │   │   ├── modules
+│       │   │   │   ├── __init__.py
+│       │   │   │   ├── amp_discriminator.py
+│       │   │   │   ├── ce_net.py
+│       │   │   │   └── moe.py
+│       │   │   ├── runners
+│       │   │   │   ├── __init__.py
+│       │   │   │   └── amp_on_policy_runner.py
+│       │   │   ├── storage
+│       │   │   │   ├── __init__.py
+│       │   │   │   └── amp_storage.py
+│       │   │   └── utils
+│       │   │       ├── __init__.py
+│       │   │       └── utils.py
+│       │   ├── tasks
+│       │   │   ├── __init__.py
+│       │   │   └── manager_based
+│       │   │       ├── __init__.py
+│       │   │       └── locomotion
+│       │   │           ├── __init__.py
+│       │   │           ├── amp
+│       │   │           │   ├── __init__.py
+│       │   │           │   ├── amp_env_cfg.py
+│       │   │           │   ├── config
+│       │   │           │   │   ├── __init__.py
+│       │   │           │   │   └── humanoid
+│       │   │           │   │       ├── __init__.py
+│       │   │           │   │       └── dr02
+│       │   │           │   │           ├── __init__.py
+│       │   │           │   │           ├── agents
+│       │   │           │   │           │   ├── __init__.py
+│       │   │           │   │           │   └── rsl_rl_amp_cfg.py
+│       │   │           │   │           └── flat_env_cfg.py
+│       │   │           │   ├── datasets
+│       │   │           │   │   └── amp_dataset_ik
+│       │   │           │   │       ├── ACCAD_Male2Walking_c3d_B10 -  Walk turn left 45_poses.txt
+│       │   │           │   │       ├── ACCAD_Male2Walking_c3d_B14 -  Walk turn right 45 t2_poses.txt
+│       │   │           │   │       ├── ACCAD_Male2Walking_c3d_B4 - Stand to Walk backwards_poses.txt
+│       │   │           │   │       ├── ACCAD_Male2Walking_c3d_B5 -  Walk backwards_poses.txt
+│       │   │           │   │       ├── KIT_turn_LeftTurn07_poses.txt
+│       │   │           │   │       ├── KIT_turn_RightTurn06_poses.txt
+│       │   │           │   │       ├── KIT_turn_bend_left02_poses.txt
+│       │   │           │   │       ├── KIT_turn_bend_right06_poses.txt
+│       │   │           │   │       ├── KIT_walk_WalkingStraightBackwards05_1_poses.txt
+│       │   │           │   │       ├── KIT_walk_WalkingStraightBackwards06_1_poses.txt
+│       │   │           │   │       ├── KIT_walk_WalkingStraightBackwards09_poses.txt
+│       │   │           │   │       ├── KIT_walk_WalkingStraightBackwards10_poses.txt
+│       │   │           │   │       ├── KIT_walk_WalkingStraightForwards02_poses.txt
+│       │   │           │   │       ├── KIT_walk_WalkingStraightForwards10_poses.txt
+│       │   │           │   │       ├── KIT_walk_walking_fast02_poses.txt
+│       │   │           │   │       ├── KIT_walk_walking_medium04_poses.txt
+│       │   │           │   │       ├── KIT_walk_walking_slow01_poses.txt
+│       │   │           │   │       ├── SFU_0005_Walking001_poses.txt
+│       │   │           │   │       ├── SFU_0008_Walking002_poses.txt
+│       │   │           │   │       ├── nokov_turn_clockwise_fast.txt
+│       │   │           │   │       ├── nokov_turn_in_place_clockwise_fast.txt
+│       │   │           │   │       ├── nokov_turn_in_place_clockwise_medium.txt
+│       │   │           │   │       ├── nokov_turn_in_place_clockwise_slow.txt
+│       │   │           │   │       ├── nokov_turn_in_place_counterclockwise_fast.txt
+│       │   │           │   │       ├── nokov_turn_in_place_counterclockwise_medium.txt
+│       │   │           │   │       ├── nokov_turn_in_place_counterclockwise_slow.txt
+│       │   │           │   │       ├── nokov_turn_in_place_counterclockwise_very_fast.txt
+│       │   │           │   │       ├── nokov_walk_backward_fast_1.txt
+│       │   │           │   │       ├── nokov_walk_backward_fast_2.txt
+│       │   │           │   │       ├── nokov_walk_backward_medium_1.txt
+│       │   │           │   │       ├── nokov_walk_backward_medium_2.txt
+│       │   │           │   │       ├── nokov_walk_backward_slow_1.txt
+│       │   │           │   │       ├── nokov_walk_backward_slow_2.txt
+│       │   │           │   │       ├── nokov_walk_backward_slow_3.txt
+│       │   │           │   │       ├── nokov_walk_backward_slow_4.txt
+│       │   │           │   │       ├── nokov_walk_forward_fast_1.txt
+│       │   │           │   │       ├── nokov_walk_forward_fast_2.txt
+│       │   │           │   │       ├── nokov_walk_forward_medium_1.txt
+│       │   │           │   │       ├── nokov_walk_forward_medium_2.txt
+│       │   │           │   │       ├── nokov_walk_forward_slow_1.txt
+│       │   │           │   │       ├── nokov_walk_forward_slow_2.txt
+│       │   │           │   │       ├── nokov_walk_turn_clockwise_medium.txt
+│       │   │           │   │       ├── nokov_walk_turn_clockwise_slow.txt
+│       │   │           │   │       ├── nokov_walk_turn_counterclockwise_fast.txt
+│       │   │           │   │       ├── nokov_walk_turn_counterclockwise_medium.txt
+│       │   │           │   │       └── nokov_walk_turn_counterclockwise_slow.txt
+│       │   │           │   ├── envs
+│       │   │           │   │   ├── __init__.py
+│       │   │           │   │   └── amp_locomotion_env.py
+│       │   │           │   ├── managers
+│       │   │           │   │   ├── __init__.py
+│       │   │           │   │   └── amp_helper_manager.py
+│       │   │           │   └── mdp
+│       │   │           │       ├── __init__.py
+│       │   │           │       ├── commands.py
+│       │   │           │       ├── curriculums.py
+│       │   │           │       ├── events.py
+│       │   │           │       ├── observations.py
+│       │   │           │       ├── rewards.py
+│       │   │           │       ├── symmetry
+│       │   │           │       │   ├── __init__.py
+│       │   │           │       │   └── dr02.py
+│       │   │           │       └── terminations.py
+│       │   │           ├── depth
+│       │   │           │   ├── __init__.py
+│       │   │           │   ├── config
+│       │   │           │   │   ├── __init__.py
+│       │   │           │   │   └── humanoid
+│       │   │           │   │       ├── __init__.py
+│       │   │           │   │       └── dr02
+│       │   │           │   │           ├── __init__.py
+│       │   │           │   │           ├── agents
+│       │   │           │   │           │   ├── __init__.py
+│       │   │           │   │           │   ├── exporter.py
+│       │   │           │   │           │   └── rsl_rl_ppo_cfg.py
+│       │   │           │   │           └── dr02_env_cfg.py
+│       │   │           │   ├── depth_env.py
+│       │   │           │   ├── depth_env_cfg.py
+│       │   │           │   ├── managers
+│       │   │           │   │   ├── __init__.py
+│       │   │           │   │   ├── manager_term_cfg.py
+│       │   │           │   │   └── reward_manager.py
+│       │   │           │   ├── mdp
+│       │   │           │   │   ├── __init__.py
+│       │   │           │   │   ├── commands
+│       │   │           │   │   │   ├── __init__.py
+│       │   │           │   │   │   ├── commands_cfg.py
+│       │   │           │   │   │   └── pose_velocity_command.py
+│       │   │           │   │   ├── curriculums.py
+│       │   │           │   │   ├── events.py
+│       │   │           │   │   ├── observations
+│       │   │           │   │   │   ├── __init__.py
+│       │   │           │   │   │   └── exteroception.py
+│       │   │           │   │   ├── randomization.py
+│       │   │           │   │   ├── rewards.py
+│       │   │           │   │   ├── symmetry
+│       │   │           │   │   │   └── dr02.py
+│       │   │           │   │   ├── terminations.py
+│       │   │           │   │   └── terrain.py
+│       │   │           │   ├── sensors
+│       │   │           │   │   ├── __init__.py
+│       │   │           │   │   ├── camera.py
+│       │   │           │   │   └── volume_points.py
+│       │   │           │   ├── terrains
+│       │   │           │   │   ├── __init__.py
+│       │   │           │   │   ├── height_field.py
+│       │   │           │   │   ├── rough.py
+│       │   │           │   │   └── terrain.py
+│       │   │           │   └── utils
+│       │   │           │       ├── __init__.py
+│       │   │           │       ├── buffers.py
+│       │   │           │       ├── noise.py
+│       │   │           │       └── warp_ops.py
+│       │   │           └── velocity
+│       │   │               ├── __init__.py
+│       │   │               ├── config
+│       │   │               │   ├── __init__.py
+│       │   │               │   ├── quadruped
+│       │   │               │   │   ├── __init__.py
+│       │   │               │   │   └── deeprobotics_lite3
+│       │   │               │   │       ├── __init__.py
+│       │   │               │   │       ├── agents
+│       │   │               │   │       │   ├── __init__.py
+│       │   │               │   │       │   └── rsl_rl_ppo_cfg.py
+│       │   │               │   │       ├── flat_env_cfg.py
+│       │   │               │   │       └── rough_env_cfg.py
+│       │   │               │   └── wheeled
+│       │   │               │       ├── __init__.py
+│       │   │               │       ├── deeprobotics_m20
+│       │   │               │       │   ├── __init__.py
+│       │   │               │       │   ├── agents
+│       │   │               │       │   │   ├── __init__.py
+│       │   │               │       │   │   └── rsl_rl_ppo_cfg.py
+│       │   │               │       │   ├── flat_env_cfg.py
+│       │   │               │       │   └── rough_env_cfg.py
+│       │   │               │       ├── deeprobotics_m20s
+│       │   │               │       │   ├── __init__.py
+│       │   │               │       │   ├── agents
+│       │   │               │       │   │   ├── __init__.py
+│       │   │               │       │   │   └── rsl_rl_ppo_cfg.py
+│       │   │               │       │   ├── flat_env_cfg.py
+│       │   │               │       │   └── rough_env_cfg.py
+│       │   │               │       └── deeprobotics_s10
+│       │   │               │           ├── __init__.py
+│       │   │               │           ├── agents
+│       │   │               │           │   ├── __init__.py
+│       │   │               │           │   └── rsl_rl_ppo_cfg.py
+│       │   │               │           ├── rewards.py
+│       │   │               │           └── rough_env_cfg.py
+│       │   │               ├── mdp
+│       │   │               │   ├── __init__.py
+│       │   │               │   ├── commands.py
+│       │   │               │   ├── curriculums.py
+│       │   │               │   ├── events.py
+│       │   │               │   ├── observations.py
+│       │   │               │   └── rewards.py
+│       │   │               └── velocity_env_cfg.py
+│       │   └── ui_extension_example.py
+│       └── setup.py
+└── tree.txt

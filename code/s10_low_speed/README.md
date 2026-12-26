@@ -5,7 +5,8 @@
 ~~~bash
 git show 457b640bf4d27ac5a628d68a059612d78a0aa0d7:policy/policy.onnx > v1.onnx
 python -B code/s10_low_speed/export.py v1.onnx "$SDK/src/S10_sdk_deploy/policy/policy.onnx" rebuilt.onnx
-cmp rebuilt.onnx policy/policy.onnx
+git show v1.1.0:policy/policy.onnx > r25a.onnx
+cmp rebuilt.onnx r25a.onnx
 ~~~
 
 令 C 为截断到 [0,1]，S(t)=C(t)²(3−2C(t))。x,y,w 取 obs[0,6:9] 绝对值，u=max(x,y,w)，gz=obs[0,5]。继承 V1 的融合权重 g=S(100(u−0.005)) S(10(0.58−u)) S(50(0.40−y))。
