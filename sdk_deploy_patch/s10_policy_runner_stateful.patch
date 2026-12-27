@@ -1,0 +1,201 @@
+diff --git a/src/S10_sdk_deploy/run_policy/s10_policy_io.hpp b/src/S10_sdk_deploy/run_policy/s10_policy_io.hpp
+new file mode 100644
+index 0000000..69b54ea
+--- /dev/null
++++ b/src/S10_sdk_deploy/run_policy/s10_policy_io.hpp
+@@ -0,0 +1,90 @@
++#pragma once
++
++#include <onnxruntime_cxx_api.h>
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <stdexcept>
++#include <string>
++#include <vector>
++
++// One instance per stream. Bind once, before the first control tick.
++class S10PolicyIO {
++    std::array<float, 12> state_{};
++    bool stateful_ = false;
++    Ort::MemoryInfo memory_ = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
++    const char* inputs_[2] = {"obs", "state_in"};
++    const char* outputs_[2] = {"actions", "state_out"};
++
++    static bool CheckPorts(Ort::Session& session, bool input) {
++        Ort::AllocatorWithDefaultOptions allocator;
++        const auto count = input ? session.GetInputCount() : session.GetOutputCount();
++        bool primary = false, state = false;
++        for (size_t i = 0; i < count; ++i) {
++            auto name = input ? session.GetInputNameAllocated(i, allocator)
++                              : session.GetOutputNameAllocated(i, allocator);
++            const std::string key(name.get());
++            const bool main = key == (input ? "obs" : "actions");
++            if (!main && key != (input ? "state_in" : "state_out"))
++                throw std::invalid_argument("Unexpected port: " + key);
++            bool& seen = main ? primary : state;
++            if (seen) throw std::invalid_argument("Duplicate port: " + key);
++            seen = true;
++            auto type = input ? session.GetInputTypeInfo(i) : session.GetOutputTypeInfo(i);
++            if (type.GetONNXType() != ONNX_TYPE_TENSOR)
++                throw std::invalid_argument("Expected tensor: " + key);
++            auto info = type.GetTensorTypeAndShapeInfo();
++            const int64_t width = main ? (input ? 57 : 16) : 12;
++            if (info.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
++                info.GetShape() != std::vector<int64_t>{1, width})
++                throw std::invalid_argument("Wrong type or shape: " + key);
++        }
++        if (!primary) throw std::invalid_argument("Missing obs or actions");
++        return state;
++    }
++
++public:
++    S10PolicyIO() { ResetState(); }
++    void ResetState() { state_.fill(0.0f); }
++    bool IsStateful() const { return stateful_; }
++    const std::array<float, 12>& State() const { return state_; }
++
++    void Bind(Ort::Session& session) {
++        ResetState();
++        const bool input = CheckPorts(session, true);
++        if (input != CheckPorts(session, false))
++            throw std::invalid_argument("Unpaired state_in/state_out");
++        stateful_ = input;
++    }
++
++    // Bind by requested name, independent of ONNX declaration order.
++    void Run(Ort::Session& session, float* obs, float* actions) {
++        constexpr int64_t shape[] = {1, 57}, out_shape[] = {1, 16}, state_shape[] = {1, 12};
++        auto x = Ort::Value::CreateTensor<float>(memory_, obs, 57, shape, 2);
++        auto y = Ort::Value::CreateTensor<float>(memory_, actions, 16, out_shape, 2);
++        if (!stateful_) {
++            session.Run(Ort::RunOptions{nullptr}, inputs_, &x, 1, outputs_, &y, 1);
++            return;
++        }
++        // The servo in these two graphs is active for lateral/yaw commands below 0.10.
++        const bool low = std::max(std::abs(obs[7]), std::abs(obs[8])) >= 0.0001f &&
++                         std::max({std::abs(obs[6]), std::abs(obs[7]), std::abs(obs[8])}) < 0.10f;
++        if (!low) ResetState();
++        std::array<float, 12> next{};
++        try {
++            Ort::Value in[] = {std::move(x), Ort::Value::CreateTensor<float>(
++                memory_, state_.data(), state_.size(), state_shape, 2)};
++            Ort::Value out[] = {std::move(y), Ort::Value::CreateTensor<float>(
++                memory_, next.data(), next.size(), state_shape, 2)};
++            session.Run(Ort::RunOptions{nullptr}, inputs_, in, 2, outputs_, out, 2);
++            auto finite = [](float v) { return std::isfinite(v); };
++            if (!std::all_of(actions, actions + 16, finite) ||
++                !std::all_of(next.begin(), next.end(), finite))
++                throw std::runtime_error("Non-finite policy output");
++            if (low) state_ = next;
++        } catch (...) {
++            ResetState();
++            throw;
++        }
++    }
++};
+diff --git a/src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp b/src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp
+index b32fe3d..8167f37 100644
+--- a/src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp
++++ b/src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp
+@@ -14,4 +14,6 @@
+ 
+ #include "policy_runner_base.hpp"
++#include "s10_policy_io.hpp"
++#include <unordered_map>
+ #include <ctime>
+ #include <cmath>
+@@ -75,10 +77,6 @@ private:
+     std::vector<int> robot2policy_idx, policy2robot_idx;
+ 
+-    const char* input_names_[1] = {"obs"}; // must keep the same as model export
+-    const char* output_names_[1] = {"actions"};
++    S10PolicyIO io_;
+     VecXf command;
+-    Ort::MemoryInfo memory_info{nullptr};
+-    const std::array<int64_t, 2> input_observationShape = {1, observation_dim};
+-    
+     float time_step = 0.;
+     int stop_count = 1000;
+@@ -88,6 +86,5 @@ public:
+             PolicyRunnerBase(policy_name), policy_path_(policy_path),env_(ORT_LOGGING_LEVEL_WARNING, "S10PolicyRunner"),
+             session_options_{},
+-            session_{nullptr},
+-            memory_info(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)) {
++            session_{nullptr} {
+ 
+         dof_default_eigen_policy.setZero(action_dim);
+@@ -135,5 +132,5 @@ public:
+         current_action_eigen.setZero(action_dim);
+ 
+-        memory_info = Ort::MemoryInfo::CreateCpu(OrtAllocatorType::OrtArenaAllocator, OrtMemType::OrtMemTypeDefault);
++        io_.Bind(session_);
+     }
+ 
+@@ -165,5 +162,10 @@ public:
+     void DisplayPolicyInfo(){}
+ 
+-    void OnEnter() {
++    bool IsStateful() const { return io_.IsStateful(); }
++    const std::array<float, 12>& State() const { return io_.State(); }
++    void ResetState() { io_.ResetState(); }
++
++    void OnEnter() override {
++        ResetState();
+         run_cnt_ = 0;
+         cmd_vel_input_.setZero();
+@@ -174,29 +176,10 @@ public:
+     }
+ 
+-    VecXf Onnx_infer(VecXf current_observation){
+-        
+-        Ort::Value input_tensor = Ort::Value::CreateTensor<float>(
+-            memory_info,
+-            current_observation.data(),
+-            current_observation.size(),
+-            input_observationShape.data(), 
+-            input_observationShape.size()
+-        );
+-
+-        std::vector<Ort::Value> inputs;
+-        inputs.emplace_back(std::move(input_tensor));  // 避免拷贝构造
+-        
+-        auto outputs = session_.Run(
+-            Ort::RunOptions{nullptr},
+-            input_names_,
+-            inputs.data(),
+-            1,
+-            output_names_,
+-            1
+-        );
+-
+-        float* action_data = outputs[0].GetTensorMutableData<float>();
+-        Eigen::Map<Eigen::VectorXf> action_map(action_data, action_dim);
+-        return VecXf(action_map);  // 返回一个Eigen向量的副本
++    VecXf Onnx_infer(VecXf current_observation) {
++        if (current_observation.size() != observation_dim)
++            throw std::invalid_argument("Expected 57 observation values");
++        VecXf actions(action_dim);
++        io_.Run(session_, current_observation.data(), actions.data());
++        return actions;
+     }
+ 
+diff --git a/src/S10_sdk_deploy/state_machine/quadruped_wheel/rl_control_state.hpp b/src/S10_sdk_deploy/state_machine/quadruped_wheel/rl_control_state.hpp
+index 313e7ac..7065230 100644
+--- a/src/S10_sdk_deploy/state_machine/quadruped_wheel/rl_control_state.hpp
++++ b/src/S10_sdk_deploy/state_machine/quadruped_wheel/rl_control_state.hpp
+@@ -101,7 +101,7 @@ namespace qw {
+         virtual void OnEnter() {
+             state_run_cnt_ = -1;
++            policy_ptr_->OnEnter();
+             start_flag_ = true;
+             run_policy_thread_ = std::thread(std::bind(&RLControlState::PolicyRunner, this));
+-            policy_ptr_->OnEnter();
+             StateBase::msfb_.UpdateCurrentState(RobotMotionState::RLControlMode);
+         };
+@@ -110,4 +110,5 @@ namespace qw {
+             start_flag_ = false;
+             run_policy_thread_.join();
++            s10_policy_->ResetState();
+             state_run_cnt_ = -1;
+         }

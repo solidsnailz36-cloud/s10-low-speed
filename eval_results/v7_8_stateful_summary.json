@@ -1,0 +1,97 @@
+{
+  "version": "2.0.0-stateful",
+  "environment_count": 41,
+  "case_count": 410,
+  "scope": "development simulation",
+  "group_axes": [
+    "+X",
+    "+Y",
+    "+Yaw"
+  ],
+  "six_requires_both_groups": true,
+  "models": [
+    {
+      "label": "D_target",
+      "path": "policy/policy.onnx",
+      "role": "default",
+      "passed": 262,
+      "physical": 21,
+      "steer": 20,
+      "six": 17
+    },
+    {
+      "label": "V7.7 MFull41",
+      "path": "policy/policy_v7_7_full41_stateful.onnx",
+      "role": "alternative",
+      "passed": 269,
+      "physical": 19,
+      "steer": 20,
+      "six": 16
+    },
+    {
+      "label": "V6.0c",
+      "path": "policy/policy_v6_0c_stateless_compat.onnx",
+      "role": "stateless",
+      "passed": 222,
+      "physical": 16,
+      "steer": 13,
+      "six": 11
+    }
+  ],
+  "frozen_tensors": {
+    "factory": 8,
+    "student": 6
+  },
+  "direct_ablation": {
+    "order": [
+      "V6.0c",
+      "instantaneous error",
+      "filter and difference",
+      "integral"
+    ],
+    "passed": [
+      222,
+      200,
+      225,
+      269
+    ],
+    "sequential_deltas": [
+      -22,
+      25,
+      44
+    ],
+    "order_dependent": true
+  },
+  "selection": {
+    "development_splits": [
+      [
+        32,
+        9
+      ],
+      [
+        41,
+        0
+      ]
+    ],
+    "offline_regularization_candidates_per_mode_B_C": 42,
+    "E_stages": [
+      21,
+      21
+    ],
+    "per_candidate_closed_loop": false,
+    "targeted_selection": true
+  },
+  "unseen_environments": {
+    "count": 12,
+    "stateful_evaluated": false
+  },
+  "limitations": [
+    "HardFloor and friction 0.8 below speed threshold",
+    "delay20 overspeed",
+    "+1 degree cross-slope drift",
+    "Four lateral failures: three yaw errors and one slow underspeed response",
+    "First development pass lacks state hashes",
+    "No hardware validation"
+  ],
+  "smoke": "cpp_stateful_runner_smoke.json"
+}

@@ -1,0 +1,313 @@
+{
+  "python": "3.11.18",
+  "python_ort": "1.32.0",
+  "provider": "CPUExecutionProvider",
+  "intra_op_threads": 4,
+  "graph_optimization": "ORT_ENABLE_EXTENDED",
+  "steps": 20,
+  "commands": "7 lateral +0.05, 7 yaw +0.05, 6 yaw -0.05",
+  "replays_after_reset": 1,
+  "tolerance": 1e-05,
+  "warmup": 1000,
+  "measured": 10000,
+  "percentile": "nearest rank",
+  "models": [
+    {
+      "model": "policy.onnx",
+      "runner": "S10PolicyRunner::Onnx_infer",
+      "cpp_ort": "1.22.0",
+      "stateful": true,
+      "max_abs_actions": 0.0,
+      "max_abs_state_out": 0.0,
+      "reset_max_abs_actions": 0.0,
+      "reset_max_abs_state_out": 0.0,
+      "max_abs_history": 0.1490216702222824,
+      "max_action_delta_vs_zero_history": 0.02382194995880127,
+      "exit_reentry_passed": true,
+      "mean_us": 116.682359,
+      "p95_us": 196.298,
+      "p99_us": 324.698,
+      "frame_max_abs_actions_state_out": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "model": "policy_v7_7_full41_stateful.onnx",
+      "runner": "S10PolicyRunner::Onnx_infer",
+      "cpp_ort": "1.22.0",
+      "stateful": true,
+      "max_abs_actions": 0.0,
+      "max_abs_state_out": 0.0,
+      "reset_max_abs_actions": 0.0,
+      "reset_max_abs_state_out": 0.0,
+      "max_abs_history": 0.1490216702222824,
+      "max_action_delta_vs_zero_history": 0.008105437271296978,
+      "exit_reentry_passed": true,
+      "mean_us": 167.039556,
+      "p95_us": 329.698,
+      "p99_us": 848.594,
+      "frame_max_abs_actions_state_out": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "model": "policy_v6_0c_stateless_compat.onnx",
+      "runner": "S10PolicyRunner::Onnx_infer",
+      "cpp_ort": "1.22.0",
+      "stateful": false,
+      "max_abs_actions": 0.0,
+      "max_abs_state_out": null,
+      "reset_max_abs_actions": 0.0,
+      "reset_max_abs_state_out": null,
+      "max_abs_history": 0.0,
+      "max_action_delta_vs_zero_history": 0.0,
+      "exit_reentry_passed": true,
+      "mean_us": 110.201799,
+      "p95_us": 200.699,
+      "p99_us": 513.296,
+      "frame_max_abs_actions_state_out": [
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          null
+        ]
+      ]
+    }
+  ],
+  "platform": "WSL2 Ubuntu 24.04 x86_64 CPU",
+  "compiler": "GCC 13.3.0",
+  "sdk_commit": "aebe93a7db39ecfec01af40ba269b8456b733d94"
+}

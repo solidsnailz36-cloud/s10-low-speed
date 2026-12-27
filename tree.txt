@@ -24,12 +24,14 @@
 │       └── export.py
 ├── deep_robotics_model
 ├── docs
+│   ├── STATEFUL_INTERFACE_INTEGRATION.md
 │   └── imgs
 │       ├── deeprobotics_dr02.png
 │       ├── deeprobotics_lite3.png
 │       ├── deeprobotics_m20.png
 │       └── deeprobotics_s10.png
 ├── eval_results
+│   ├── cpp_stateful_runner_smoke.json
 │   ├── figure_check.json
 │   ├── final_joint_rms_heat.csv
 │   ├── final_official_23plus5.json
@@ -43,6 +45,7 @@
 │   ├── r25a_vs_v1_vs_official_summary.md
 │   ├── ramp_traces.json
 │   ├── v60c.md
+│   ├── v7_8_stateful_summary.json
 │   ├── video_check.json
 │   └── zerocom_neg_y.json
 ├── media
@@ -59,15 +62,20 @@
 │   ├── fig_r25_scorecard_and_top5.png
 │   ├── fig_v60c_full_unfreeze.png
 │   ├── fig_v60c_holdout.png
+│   ├── fig_v7_8_delivery_ablation.png
 │   ├── r25_push_and_gait.mp4
 │   ├── r25_slope_and_delay.mp4
 │   ├── r25_track_and_transition.mp4
 │   ├── v60c_compare_normal.mp4
 │   ├── v60c_compare_slowmo.mp4
 │   ├── v60c_holdout_normal.mp4
-│   └── v60c_holdout_slowmo.mp4
+│   ├── v60c_holdout_slowmo.mp4
+│   ├── v7_8_normal.mp4
+│   └── v7_8_slowmo.mp4
 ├── policy
-│   └── policy.onnx
+│   ├── policy.onnx
+│   ├── policy_v6_0c_stateless_compat.onnx
+│   └── policy_v7_7_full41_stateful.onnx
 ├── pyproject.toml
 ├── s10_low_speed
 │   ├── README.md
@@ -92,6 +100,12 @@
 │       ├── export_onnx_fast.py
 │       ├── list_envs.py
 │       └── setup_conda_runtime.py
+├── sdk_deploy_patch
+│   ├── CMakeLists.txt
+│   ├── compare_ort.py
+│   ├── s10_policy_io.hpp
+│   ├── s10_policy_runner_stateful.patch
+│   └── verify_stateful_runner.cpp
 ├── source
 │   └── rl_training
 │       ├── LICENSE-RSL-RL
